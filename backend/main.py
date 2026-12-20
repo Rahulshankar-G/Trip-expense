@@ -582,7 +582,6 @@ def create_settlement(
 
 
 app.include_router(api_router, prefix="/api")
-app.include_router(api_router, include_in_schema=False)
 
 
 @app.api_route(

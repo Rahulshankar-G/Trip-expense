@@ -36,13 +36,13 @@
 }
 
 html {
-  min-width: 320px;
   background: var(--bg);
 }
 
 body {
   margin: 0;
-  min-width: 320px;
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
@@ -86,6 +86,7 @@ input,
 select {
   width: 100%;
   min-height: 44px;
+  font-size: 16px;
   padding: 9px 11px;
   border: 1px solid var(--border);
   border-radius: 5px;
@@ -148,13 +149,15 @@ a {
 }
 
 .member-remove {
-  min-height: 32px;
+  min-height: 44px;
   padding-inline: 5px;
   white-space: nowrap;
 }
 
 .friend-list-error {
   margin-top: 12px;
+  width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .app-shell {
@@ -430,7 +433,7 @@ a {
 .trip-delete-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
 }
 
 .button-danger {
@@ -459,7 +462,9 @@ a {
 .member-list li {
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
   padding: 5px 10px;
   border: 1px solid var(--highlight);
   border-radius: 5px;
@@ -599,7 +604,7 @@ td {
 
 th {
   background: var(--surface);
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -691,6 +696,24 @@ td {
 }
 
 @media (max-width: 600px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .app-shell,
+  .trip-page,
+  .trip-heading,
+  .trip-setup,
+  .ledger-tables,
+  .table-section,
+  .panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .header-inner,
   .page-content,
   .site-footer {
@@ -742,8 +765,45 @@ td {
     width: 100%;
   }
 
+  .trip-actions > .button,
+  .trip-actions .trip-delete-button {
+    min-height: 44px;
+  }
+
+  .trip-delete-confirmation {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
   .trip-delete-actions > .button {
-    flex: 1;
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+
+  .member-list {
+    width: 100%;
+  }
+
+  .member-list li {
+    width: 100%;
+    min-height: 44px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .member-list li > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .member-remove {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .inline-error {
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .settlement-action {

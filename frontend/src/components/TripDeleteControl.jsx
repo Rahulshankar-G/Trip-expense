@@ -42,7 +42,8 @@ export default function TripDeleteControl({ tripId, tripName, onDeleted }) {
       ) : (
         <div
           className="trip-delete-confirmation"
-          role="group"
+          role="alertdialog"
+          aria-modal="false"
           aria-label={`Confirm deletion of ${tripName}`}
         >
           <p>Delete {tripName} and all its expenses? This cannot be undone.</p>

@@ -31,7 +31,13 @@ async function exportTrip(tripId) {
   if (!response.ok) throw new Error(await errorMessage(response));
   const disposition = response.headers.get("Content-Disposition") || "";
   const filename = disposition.match(/filename="([^"]+)"/i)?.[1] || "trip.xlsx";
-  return { blob: await response.blob(), filename };
+  const downloadedBlob = await response.blob();
+  const blob = downloadedBlob.type
+    ? downloadedBlob
+    : new Blob([downloadedBlob], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+  return { blob, filename };
 }
 
 const json = (method, body) => ({

@@ -18,10 +18,10 @@ from backend.models import (
 
 
 def create_trip_with_members(client):
-    trip = client.post("/trips", json={"name": "Friends trip"}).json()
+    trip = client.post("/api/trips", json={"name": "Friends trip"}).json()
     members = [
         client.post(
-            f"/trips/{trip['id']}/members",
+            f"/api/trips/{trip['id']}/members",
             json={"name": name},
         ).json()
         for name in ["Aarav", "Bhavya", "Charan", "Diya"]
@@ -42,17 +42,17 @@ def test_neon_database_urls_use_psycopg_and_require_ssl():
 
 
 def test_trips_members_validation_and_cors(client):
-    response = client.post("/trips", json={"name": "  "})
+    response = client.post("/api/trips", json={"name": "  "})
     assert response.status_code == 400
     trip, _ = create_trip_with_members(client)
-    assert client.get("/trips").json()[0]["id"] == trip["id"]
-    assert len(client.get(f"/trips/{trip['id']}/members").json()) == 4
+    assert client.get("/api/trips").json()[0]["id"] == trip["id"]
+    assert len(client.get(f"/api/trips/{trip['id']}/members").json()) == 4
     duplicate = client.post(
-        f"/trips/{trip['id']}/members", json={"name": "aarav"}
+        f"/api/trips/{trip['id']}/members", json={"name": "aarav"}
     )
     assert duplicate.status_code == 400
     cors = client.options(
-        "/trips",
+        "/api/trips",
         headers={
             "Origin": "http://localhost:5173",
             "Access-Control-Request-Method": "POST",
@@ -68,7 +68,7 @@ def test_expense_modes_summary_transfers_and_decimal_amounts(client):
     aarav, bhavya, charan, diya = [member["id"] for member in members]
 
     equal = client.post(
-        f"/trips/{trip_id}/expenses",
+        f"/api/trips/{trip_id}/expenses",
         json={
             "title": "Taxi",
             "paid_by": aarav,
@@ -78,7 +78,7 @@ def test_expense_modes_summary_transfers_and_decimal_amounts(client):
     )
     assert equal.status_code == 201, equal.text
     subset = client.post(
-        f"/trips/{trip_id}/expenses",
+        f"/api/trips/{trip_id}/expenses",
         json={
             "title": "Dinner",
             "paid_by": bhavya,
@@ -89,7 +89,7 @@ def test_expense_modes_summary_transfers_and_decimal_amounts(client):
     )
     assert subset.status_code == 201, subset.text
     itemized = client.post(
-        f"/trips/{trip_id}/expenses",
+        f"/api/trips/{trip_id}/expenses",
         json={
             "title": "Itemized lunch",
             "paid_by": charan,
@@ -139,7 +139,7 @@ def test_expense_modes_summary_transfers_and_decimal_amounts(client):
             itemized.json()["id"]: Decimal("1110.00"),
         }
 
-    summary = client.get(f"/trips/{trip_id}/summary").json()
+    summary = client.get(f"/api/trips/{trip_id}/summary").json()
     assert {row["name"]: decimal(row["net"]) for row in summary["nets"]} == {
         "Aarav": Decimal("88.00"),
         "Bhavya": Decimal("288.00"),
@@ -153,7 +153,7 @@ def test_expense_modes_summary_transfers_and_decimal_amounts(client):
 def test_last_person_gets_rounding_difference_in_api(client):
     trip, members = create_trip_with_members(client)
     response = client.post(
-        f"/trips/{trip['id']}/expenses",
+        f"/api/trips/{trip['id']}/expenses",
         json={
             "title": "Shared bill",
             "paid_by": members[0]["id"],
@@ -181,7 +181,7 @@ def test_partial_settlement_updates_balances_and_prevents_overpayment(client):
     trip_id = trip["id"]
     aarav, diya = members[0]["id"], members[3]["id"]
     expense = client.post(
-        f"/trips/{trip_id}/expenses",
+        f"/api/trips/{trip_id}/expenses",
         json={
             "title": "Shared cost",
             "paid_by": aarav,
@@ -191,28 +191,28 @@ def test_partial_settlement_updates_balances_and_prevents_overpayment(client):
     )
     assert expense.status_code == 201
     partial = client.post(
-        f"/trips/{trip_id}/settlements",
+        f"/api/trips/{trip_id}/settlements",
         json={"from_member": diya, "to_member": aarav, "amount": "10.00"},
     )
     assert partial.status_code == 201
-    summary = client.get(f"/trips/{trip_id}/summary").json()
+    summary = client.get(f"/api/trips/{trip_id}/summary").json()
     assert decimal(summary["nets"][0]["net"]) == Decimal("65.00")
     assert decimal(summary["nets"][3]["net"]) == Decimal("-15.00")
 
     overpay = client.post(
-        f"/trips/{trip_id}/settlements",
+        f"/api/trips/{trip_id}/settlements",
         json={"from_member": diya, "to_member": aarav, "amount": "15.01"},
     )
     assert overpay.status_code == 400
     zero_repayment = client.post(
-        f"/trips/{trip_id}/settlements",
+        f"/api/trips/{trip_id}/settlements",
         json={"from_member": diya, "to_member": aarav, "amount": "0.00"},
     )
     assert zero_repayment.status_code == 400
 
-    deleted = client.delete(f"/expenses/{expense.json()['id']}")
+    deleted = client.delete(f"/api/expenses/{expense.json()['id']}")
     assert deleted.status_code == 204
-    summary = client.get(f"/trips/{trip_id}/summary").json()
+    summary = client.get(f"/api/trips/{trip_id}/summary").json()
     assert decimal(summary["total_spend"]) == Decimal("0.00")
     assert decimal(summary["nets"][0]["net"]) == Decimal("-10.00")
     assert decimal(summary["nets"][3]["net"]) == Decimal("10.00")
@@ -220,12 +220,12 @@ def test_partial_settlement_updates_balances_and_prevents_overpayment(client):
 
 def test_expense_validation_rejects_bad_totals_and_other_trip_members(client):
     trip, members = create_trip_with_members(client)
-    other_trip = client.post("/trips", json={"name": "Other trip"}).json()
+    other_trip = client.post("/api/trips", json={"name": "Other trip"}).json()
     other_member = client.post(
-        f"/trips/{other_trip['id']}/members", json={"name": "Other friend"}
+        f"/api/trips/{other_trip['id']}/members", json={"name": "Other friend"}
     ).json()
     invalid_total = client.post(
-        f"/trips/{trip['id']}/expenses",
+        f"/api/trips/{trip['id']}/expenses",
         json={
             "title": "Invalid",
             "paid_by": members[0]["id"],
@@ -236,7 +236,7 @@ def test_expense_validation_rejects_bad_totals_and_other_trip_members(client):
     )
     assert invalid_total.status_code == 400
     excessive_precision = client.post(
-        f"/trips/{trip['id']}/expenses",
+        f"/api/trips/{trip['id']}/expenses",
         json={
             "title": "Too precise",
             "paid_by": members[0]["id"],
@@ -246,7 +246,7 @@ def test_expense_validation_rejects_bad_totals_and_other_trip_members(client):
     )
     assert excessive_precision.status_code == 400
     invalid_payer = client.post(
-        f"/trips/{trip['id']}/expenses",
+        f"/api/trips/{trip['id']}/expenses",
         json={
             "title": "Wrong payer",
             "paid_by": other_member["id"],
@@ -256,7 +256,7 @@ def test_expense_validation_rejects_bad_totals_and_other_trip_members(client):
     )
     assert invalid_payer.status_code == 400
     invalid_participant = client.post(
-        f"/trips/{trip['id']}/expenses",
+        f"/api/trips/{trip['id']}/expenses",
         json={
             "title": "Wrong participant",
             "paid_by": members[0]["id"],
@@ -271,7 +271,7 @@ def test_expense_validation_rejects_bad_totals_and_other_trip_members(client):
 def test_deleting_itemized_expense_cascades_and_recalculates(client):
     trip, members = create_trip_with_members(client)
     response = client.post(
-        f"/trips/{trip['id']}/expenses",
+        f"/api/trips/{trip['id']}/expenses",
         json={
             "title": "Itemized bill",
             "paid_by": members[0]["id"],
@@ -294,7 +294,7 @@ def test_deleting_itemized_expense_cascades_and_recalculates(client):
     )
     assert response.status_code == 201, response.text
     expense_id = response.json()["id"]
-    assert client.delete(f"/expenses/{expense_id}").status_code == 204
+    assert client.delete(f"/api/expenses/{expense_id}").status_code == 204
 
     with SessionLocal() as db:
         assert db.scalar(
@@ -314,19 +314,19 @@ def test_deleting_itemized_expense_cascades_and_recalculates(client):
             )
         ) == 0
 
-    summary = client.get(f"/trips/{trip['id']}/summary").json()
+    summary = client.get(f"/api/trips/{trip['id']}/summary").json()
     assert decimal(summary["total_spend"]) == Decimal("0.00")
     assert all(decimal(net["net"]) == Decimal("0.00") for net in summary["nets"])
 
 
 def test_missing_records_return_404_and_invalid_settlement_is_400(client):
-    assert client.get("/trips/99999").status_code == 404
-    assert client.get("/trips/99999/summary").status_code == 404
-    assert client.delete("/expenses/99999").status_code == 404
+    assert client.get("/api/trips/99999").status_code == 404
+    assert client.get("/api/trips/99999/summary").status_code == 404
+    assert client.delete("/api/expenses/99999").status_code == 404
 
     trip, members = create_trip_with_members(client)
     response = client.post(
-        f"/trips/{trip['id']}/settlements",
+        f"/api/trips/{trip['id']}/settlements",
         json={
             "from_member": members[0]["id"],
             "to_member": members[1]["id"],

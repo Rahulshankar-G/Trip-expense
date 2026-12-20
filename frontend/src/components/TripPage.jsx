@@ -31,6 +31,7 @@ export default function TripPage({ tripId, onBack }) {
       const link = document.createElement("a");
       link.href = url;
       link.download = filename;
+      link.rel = "noopener";
       document.body.append(link);
       link.click();
       link.remove();
@@ -92,8 +93,9 @@ export default function TripPage({ tripId, onBack }) {
                 type="button"
                 onClick={exportWorkbook}
                 disabled={exporting}
+                aria-live="polite"
               >
-                {exporting ? "Exporting…" : "Export to Excel"}
+                {exporting ? "Preparing file..." : "Export to Excel"}
               </button>
               <TripDeleteControl
                 tripId={trip.id}
