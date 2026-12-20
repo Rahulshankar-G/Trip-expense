@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from backend.split import (
+from split import (
     ItemizedLine,
     aggregate_expense_totals,
     calculate_balances,

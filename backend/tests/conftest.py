@@ -1,17 +1,22 @@
 import os
+import sys
 import tempfile
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
 test_db_dir = Path(tempfile.mkdtemp(prefix="trip-expense-tests-"))
 test_db_path = test_db_dir / "database.sqlite"
 os.environ["DATABASE_URL"] = f"sqlite:///{test_db_path}"
 os.environ["ALLOWED_ORIGINS"] = "http://localhost:5173"
 
-from backend.database import Base, engine
-from backend.main import app
+from database import Base, engine
+from main import app
 
 
 @pytest.fixture(scope="session", autouse=True)

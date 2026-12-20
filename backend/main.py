@@ -14,9 +14,9 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from backend.database import Base, engine, get_db
-from backend.export import build_trip_workbook
-from backend.models import (
+from database import Base, engine, get_db
+from export import build_trip_workbook
+from models import (
     Expense,
     ExpenseItem,
     ExpenseShare,
@@ -25,7 +25,7 @@ from backend.models import (
     Settlement,
     Trip,
 )
-from backend.schemas import (
+from schemas import (
     ActivityRead,
     BuyerTotal,
     ExpenseCreate,
@@ -42,7 +42,7 @@ from backend.schemas import (
     TripRead,
     TripSummary,
 )
-from backend.split import (
+from split import (
     ItemizedLine,
     aggregate_expense_totals,
     calculate_balances,

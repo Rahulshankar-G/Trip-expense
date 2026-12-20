@@ -7,7 +7,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.worksheet import Worksheet
 
-from backend.schemas import TripSummary
+from schemas import TripSummary
 
 AMOUNT_FORMAT = "#,##0.00"
 DATE_FORMAT = "DD-MMM-YYYY HH:MM"

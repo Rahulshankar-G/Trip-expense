@@ -5,8 +5,8 @@ from pathlib import Path
 from openpyxl import load_workbook
 from sqlalchemy import func, select
 
-from backend.database import SessionLocal, normalize_database_url
-from backend.models import (
+from database import SessionLocal, normalize_database_url
+from models import (
     Expense,
     ExpenseItem,
     ExpenseShare,
