@@ -1,0 +1,11 @@
+{
+  "name": "trip-expense-splitter",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install:frontend": "npm install --prefix frontend",
+    "dev": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "start": "uvicorn backend.main:app --host 0.0.0.0 --port 8000"
+  }
+}

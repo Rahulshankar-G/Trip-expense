@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trip Expense Splitter</title>
+    <script>
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem("trip-expense-theme");
+        } catch {
+          saved = null;
+        }
+        const prefersLight = window.matchMedia?.("(prefers-color-scheme: light)").matches;
+        const theme = saved === "dark" || saved === "light"
+          ? saved
+          : prefersLight
+            ? "light"
+            : "dark";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

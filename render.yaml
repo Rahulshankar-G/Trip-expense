@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: trip-expense-splitter
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/trips
+    envVars:
+      - key: DATABASE_URL
+        sync: false
