@@ -169,6 +169,9 @@ planner directly.
   such as “Owes” and “Gets back” convey direction.
 - Excel exports contain Summary, Activity, Payers, Buyers, and Net sheets.
   Monetary cells are numeric rupee amounts formatted to two decimal places.
+- The interface supports narrow mobile screens, with horizontally scrolling
+  table containers, wrap-safe friend and confirmation layouts, 44px action
+  targets, and 16px form inputs.
 
 ### Resetting an existing legacy database
 
@@ -203,6 +206,34 @@ docker run --rm -p 8000:8000 \
 The container uses `host.docker.internal` to reach PostgreSQL on the host. If
 your local PostgreSQL username or password differs from the example, update
 the URL in this command.
+
+### Deploy the full-stack project on Vercel
+
+The root [vercel.json](vercel.json) deploys the Vite frontend and FastAPI
+backend together from the repository root:
+
+- `frontend/package.json` is built with `@vercel/static-build`, and its `dist`
+  directory is served as the frontend.
+- `backend/main.py` is deployed with `@vercel/python`.
+- Requests beginning with `/api/` are routed to FastAPI.
+- Other requests serve static frontend files or fall back to `index.html`
+  for React client-side routes.
+
+In Vercel, create a project from this repository and add the following
+environment variables:
+
+- `DATABASE_URL`: A PostgreSQL connection URL with the same service, for
+  example `postgresql+psycopg://...`.
+- `ALLOWED_ORIGINS`: Optional comma-separated production origins. For
+  same-origin Vercel deployments this is usually unnecessary.
+
+The database host, database name, and credentials must come from your managed
+PostgreSQL provider. Neon and Supabase PostgreSQL URLs are supported. The
+backend converts common `postgres://` and `postgresql://` URL forms to the
+installed `postgresql+psycopg` driver and requires SSL for Neon hosts.
+
+After configuration, deploy the project and open the Vercel URL. Health-check
+and API requests should use `/api/trips`.
 
 ### Deploy one service on Render with Neon PostgreSQL
 
